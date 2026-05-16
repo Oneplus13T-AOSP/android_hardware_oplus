@@ -4,3 +4,6 @@ set_prop(system_app, surfaceflinger_idle_timer_prop)
 get_prop(system_app, incremental_prop)
 
 allow system_app proc_filesystems:file r_file_perms;
+dontaudit system_app system_suspend_control_service:service_manager find;
+dontaudit system_app system_suspend_control_internal_service:service_manager find;
+dontaudit system_app tracingproxy_service:service_manager find;
