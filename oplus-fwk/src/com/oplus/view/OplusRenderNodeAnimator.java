@@ -8,14 +8,21 @@ import android.view.View;
  * AOSP replacement for the ColorOS render-thread animator.
  *
  * The vendor version builds Animators backed by a RenderNode that the RT
- * pipeline advances in step with the display frame. AOSP has no such target
- * here, so createRtAnimator()/createRenderValueAnimator() return null and
- * getFrameNumber() reports -1 (the vendor uses -1 for "no frame yet").
+ * pipeline advances in step with the display frame. AOSP has no such target.
  *
- * Returning null is the honest answer: the COUI and Gallery call sites already
- * null-check the result before calling cancel()/isRunning(), so their touch and
- * transition feedback falls back to the normal property animations instead of
- * being told a frame-accurate animator exists.
+ * Two different contracts are involved:
+ *
+ *   createRtAnimator(target, view) builds an Animator from scratch, so there is
+ *   nothing to fall back to. It returns null, and every COUI call site
+ *   null-checks the result before cancel()/isRunning(), so touch feedback
+ *   degrades to the ordinary property animators.
+ *
+ *   createRenderValueAnimator(animator, view) is handed an Animator that the
+ *   caller already configured (duration, interpolator, listeners). It returns
+ *   that same Animator, so the animation still runs on the UI thread instead of
+ *   being silently dropped.
+ *
+ *   getFrameNumber() reports -1, the vendor "no frame scheduled" sentinel.
  */
 public final class OplusRenderNodeAnimator {
     private static final String TAG = "OplusRenderNodeAnimator";
@@ -27,10 +34,14 @@ public final class OplusRenderNodeAnimator {
         return null;
     }
 
-    /* Gallery builds a render-value animator around an existing Animator. */
+    /*
+     * Gallery builds a fully configured Animator and only wraps it for
+     * render-thread delivery. Returning null would silently drop the whole
+     * animation, so hand back the original Animator instead: it runs on the UI
+     * thread with the same duration/interpolator/listeners the caller set up.
+     */
     public static Animator createRenderValueAnimator(Animator animator, View view) {
-        Log.d(TAG, "render-value animator unsupported, returning null");
-        return null;
+        return animator;
     }
 
     public static void animateToFinalPosition(Animator animator, float position) {
