@@ -1,8 +1,10 @@
 package com.oplus.animation;
 
+import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.RenderNode;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 
 /*
  * AOSP replacement for the ColorOS render-thread property animator.
@@ -74,13 +76,40 @@ public final class OplusAsyncAnimatorUtils {
         return true;
     }
 
-    /* Gallery rounds an outline on the render thread; AOSP clips the View. */
+    /*
+     * Gallery rounds an outline on the render thread before running a clip
+     * transition. The caller checks getClipToOutline() first and later calls
+     * resetOutlineToNone(), which only does setOutlineProvider(null) and
+     * setClipToOutline(false).
+     *
+     * Setting View.setClipBounds() here would survive that reset and leave the
+     * photo cropped after the transition, so this goes through the outline
+     * lifecycle instead: a ViewOutlineProvider describing the requested round
+     * rect, with clipToOutline enabled so the shape actually clips.
+     * resetOutlineToNone() then clears both, restoring the full view.
+     *
+     * The rect is copied because callers reuse and mutate their own Rect.
+     */
     public static boolean setOutlineRoundRect(View view, Rect rect, float radius,
             float weight) {
-        if (view == null) {
+        if (view == null || rect == null) {
             return false;
         }
-        view.setClipBounds(rect);
+        final Rect bounds = new Rect(rect);
+        final float cornerRadius = Math.max(0f, radius);
+        view.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline outline) {
+                if (cornerRadius > 0f) {
+                    outline.setRoundRect(bounds, cornerRadius);
+                } else {
+                    outline.setRect(bounds);
+                }
+            }
+        });
+        /* The provider changed; make the outline take effect immediately. */
+        view.invalidateOutline();
+        view.setClipToOutline(true);
         return true;
     }
 }
