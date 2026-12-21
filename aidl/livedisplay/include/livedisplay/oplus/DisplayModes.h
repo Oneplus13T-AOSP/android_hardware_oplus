@@ -7,7 +7,9 @@
 
 #include <aidl/vendor/lineage/livedisplay/BnDisplayModes.h>
 #include <livedisplay/sdm/SDMController.h>
+#include <functional>
 #include <map>
+#include <memory>
 
 namespace aidl {
 namespace vendor {

@@ -10,6 +10,9 @@
 #include <android-base/macros.h>
 #include <android/hardware/sensors/2.1/types.h>
 
+#include <functional>
+#include <mutex>
+
 namespace android {
 namespace hardware {
 namespace sensors {
