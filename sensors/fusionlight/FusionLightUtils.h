@@ -9,6 +9,9 @@
 #include <android/binder_manager.h>
 #include <Eigen/Core>
 
+#include <array>
+#include <optional>
+
 namespace android {
 namespace hardware {
 namespace sensors {

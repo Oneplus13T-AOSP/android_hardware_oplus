@@ -9,6 +9,8 @@
 
 #include <android-base/macros.h>
 
+#include <functional>
+#include <optional>
 #include <thread>
 
 namespace android {
