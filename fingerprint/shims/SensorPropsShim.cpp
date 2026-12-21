@@ -15,6 +15,8 @@
 
 #include <dlfcn.h>
 
+#include <optional>
+
 using android::base::GetIntProperty;
 using android::base::GetProperty;
 using android::base::ParseInt;
