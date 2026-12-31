@@ -44,7 +44,7 @@ public class OplusGalleryLoadIconHelper {
         PackageManager packageManager = this.mContext.getPackageManager();
         Drawable drawable = this.mCustomIconHelper.oplusLoadIconForResolveInfo(originIntent, info, packageManager);
         if (drawable != null) {
-            packageManager.getUserBadgedIcon(drawable, this.mUserHandle);
+            drawable = packageManager.getUserBadgedIcon(drawable, this.mUserHandle);
         }
         return drawable;
     }
